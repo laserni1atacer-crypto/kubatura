@@ -304,6 +304,7 @@ function fresh(){return{counter:1,clients:['БАЗА'],saved:[],showPer:true,
 function load(){
   D=fresh();
   try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);for(var k in p)D[k]=p[k];}}catch(e){}
+  if(!D.cprice)D.cprice={};
   if(!D.cur)newCalc(D.clients[0],0);
   if(!D.nfix){D.nfix=1;fixNum();save();}
 }
@@ -313,7 +314,8 @@ function today(full){var d=new Date();return pad(d.getDate())+'.'+pad(d.getMonth
 /* после удаления номер сам встаёт сразу за последним оставшимся расчетом */
 function fixNum(){var m=0;D.saved.forEach(function(r){if(r.num>m)m=r.num});
   D.counter=m+1;if(D.cur&&D.cur.sid===null)D.cur.num=D.counter;}
-function newCalc(client,price){D.cur={num:D.counter,date:today(),client:client||D.clients[0],price:price||0,items:[],sid:null};}
+function newCalc(client,price){client=client||D.clients[0];if(D.cprice&&D.cprice[client]!=null)price=D.cprice[client];
+  D.cur={num:D.counter,date:today(),client:client,price:price||0,items:[],sid:null};}
 
 /* ================= МАТЕМАТИКА ================= */
 function km(u){return u==='мм'?0.001:(u==='см'?0.01:1)}
@@ -378,7 +380,7 @@ function openInput(i){
   var c=D.cur,u=D.units;
   if(i>=0){var it=c.items[i];
     F={h:String(it.h),w:String(it.w),l:String(it.l),q:String(it.q),p:String(it.p||0),uh:it.uh,uw:it.uw,ul:it.ul};}
-  else{F={h:'0',w:'0',l:'6',q:'0',p:'0',uh:'мм',uw:'мм',ul:'м'};}
+  else{F={h:'0',w:'0',l:'6',q:'0',p:String(c.price||0),uh:'мм',uw:'мм',ul:'м'};}
   sel='h';freshKey=true;drawInput();
 }
 function num(s){var n=parseFloat(String(s).replace(',','.'));return isNaN(n)?0:n}
@@ -418,7 +420,7 @@ function drawInput(){
   document.getElementById('xx').onclick=closeInput;
   document.getElementById('tr').onclick=function(){
     if(editIdx>=0){ask('Удалить запись #'+(editIdx+1)+'?',function(){c.items.splice(editIdx,1);save();closeInput();},'УДАЛИТЬ')}
-    else{F={h:'0',w:'0',l:'6',q:'0',p:'0',uh:'мм',uw:'мм',ul:'м'};sel='h';freshKey=true;drawInput();}
+    else{F={h:'0',w:'0',l:'6',q:'0',p:String(c.price||0),uh:'мм',uw:'мм',ul:'м'};sel='h';freshKey=true;drawInput();}
   };
 }
 /* свои окна вместо confirm/alert/prompt — в приложении iPhone системные окна не работают */
@@ -472,6 +474,9 @@ function calcSettings(){
    '<div class="two"><button class="bt l" id="cn">ОТМЕНА</button><button class="bt" id="ok">СОХРАНИТЬ</button></div>'+
    '</div></div>';
   document.body.appendChild(sh);bindPick(sh);
+  /* у каждого контрагента своя цена: выбрал — подставилась */
+  sh.querySelectorAll('[data-pk]').forEach(function(b){var f=b.onclick;b.onclick=function(){f();
+    var pr=D.cprice[b.dataset.pk];if(pr!=null)sh.querySelector('#sp').value=pr||'';}});
   var tmpU={h:D.units.h,w:D.units.w,l:D.units.l},tmpP=D.showPer;
   sh.querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){var p=b.dataset.u.split('|');tmpU[p[0]]=p[1];
     sh.querySelectorAll('[data-u^="'+p[0]+'|"]').forEach(function(x){x.className=x.dataset.u===b.dataset.u?'on':''})}});
@@ -482,8 +487,8 @@ function calcSettings(){
     c.client=pickVal(sh)||c.client;
     D.units=tmpU;D.showPer=tmpP;
     var diff=c.items.some(function(it){return(it.p||0)!==np});
-    function fin(){c.price=np;if(D.last)D.last.p=np;save();sh.remove();toast('Настройки расчета сохранены');render();}
-    if(np!==c.price&&c.items.length&&diff)ask('Применить цену '+np+' руб./м³ ко всем записям расчета?',function(){c.items.forEach(function(it){it.p=np});fin()},'ДА',fin);
+    function fin(){c.price=np;D.cprice[c.client]=np;if(D.last)D.last.p=np;save();sh.remove();toast('Настройки расчета сохранены');render();}
+    if(c.items.length&&diff)ask('Применить цену '+np+' руб./м³ ко всем записям расчета?',function(){c.items.forEach(function(it){it.p=np});fin()},'ДА',fin);
     else fin();
   };
 }
