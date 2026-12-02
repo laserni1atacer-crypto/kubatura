@@ -386,7 +386,7 @@ function vCalc(){
 
 /* ---------- поделиться расчетом картинкой ---------- */
 function calcCanvas(c){
-  var W=1080,P=40,RH=150,HD=230,FT=120,n=c.items.length,H=HD+n*(RH+14)+FT;
+  var W=1080,P=40,RH=150,HD=230,FT=16,n=c.items.length,H=HD+n*(RH+14)+FT;
   var cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
   var F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',t=tot(c.items);
   g.fillStyle='#111312';g.fillRect(0,0,W,H);
@@ -408,7 +408,6 @@ function calcCanvas(c){
     if(D.showPer){g.fillStyle='#8E938F';g.font='26px '+F;g.fillText('Количество в 1 м³: '+per(it)+' шт.',P+14,y+130);}
     g.fillStyle='#EE7A3A';g.font='800 44px '+F;g.textAlign='right';g.fillText(f4(vq(it)),W-P-6,y+132);g.textAlign='left';
     y+=RH+14;});
-  g.fillStyle='#D8D8D8';g.font='700 38px '+F;g.fillText('Итого: '+f4(t.v)+' м³ / '+t.q+' шт'+(t.s?' / '+m2(t.s)+' руб.':''),P,y+70);
   return cv;
 }
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
