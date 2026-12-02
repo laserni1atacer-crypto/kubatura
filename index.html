@@ -510,7 +510,6 @@ function finish(){
   sh.innerHTML='<div class="dl"><div class="dt">Расчет #'+c.num+' от '+today(true)+'</div><div class="db">'+
    '<div class="big">'+f4(t.v)+'<sup>м³</sup></div>'+
    '<span class="lb" style="margin-top:0">Дата</span>'+
-   '<div class="dq"><button type="button" data-d="0">Сегодня</button><button type="button" data-d="1">Вчера</button><button type="button" data-d="2">Позавчера</button></div>'+
    '<input class="inp" id="sd" type="date" value="'+iso(pdate(c.date)||new Date())+'">'+
    '<span class="lb">Архив (кто пилил)</span>'+pickHTML(c.client)+
    '<button class="bt" id="ok">СОХРАНИТЬ РАСЧЕТ</button>'+
@@ -519,9 +518,6 @@ function finish(){
   document.body.appendChild(sh);bindPick(sh);
   /* дата: сегодня по умолчанию, кнопками или вручную в календаре */
   var sd=sh.querySelector('#sd');
-  function mark(){var v=sd.value;sh.querySelectorAll('[data-d]').forEach(function(b){var d=new Date();d.setDate(d.getDate()-(+b.dataset.d));b.className=iso(d)===v?'on':''})}
-  sh.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){var d=new Date();d.setDate(d.getDate()-(+b.dataset.d));sd.value=iso(d);mark()}});
-  sd.onchange=mark;mark();
   sh.querySelector('#cn').onclick=function(){sh.remove()};
   sh.querySelector('#dr').onclick=function(){
     ask('Выйти без сохранения? Записи текущего расчета будут удалены.',function(){
