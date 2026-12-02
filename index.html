@@ -329,8 +329,10 @@ function vq(it){return v1(it)*it.q}
 function per(it){var v=v1(it);return v>0?Math.round(1/v):0}
 function cost(it){return vq(it)*(it.p||0)}
 function tot(items){var v=0,q=0,s=0;items.forEach(function(it){v+=vq(it);q+=it.q;s+=cost(it)});return{v:v,q:q,s:s}}
-function f4(n){return(Math.round(n*10000)/10000).toFixed(4)}
-function m2(n){return(Math.round(n*100)/100).toFixed(2)}
+/* округление без компьютерной погрешности: сначала убираем хвосты вида 0,4999999999 */
+function rnd(n,k){var x=Number((n*k).toFixed(6));return Math.round(x)/k}
+function f4(n){return rnd(n,10000).toFixed(4)}
+function m2(n){return rnd(n,100).toFixed(2)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
 /* ================= КАРКАС ================= */
