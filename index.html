@@ -48,11 +48,12 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
  border-left:7px solid #555}
 .row.a{border-left-color:#6F9C9C}
 .row .n{font-size:10px;color:#999;font-weight:600}
-.row .dm{font-size:16px;font-weight:800;color:#215E3E;margin:1px 0;letter-spacing:-.3px;padding-right:86px}
+.row .dm{font-size:16px;font-weight:800;color:#215E3E;margin:1px 0;letter-spacing:-.3px}
 .row .dm u{font-size:11px;text-decoration:none;vertical-align:super;font-weight:700}
 .row .pc{font-size:10px;color:#888}
 .row .mn{position:absolute;right:12px;top:9px;font-size:11px;font-weight:600;color:#555}
-.row .vl{position:absolute;right:12px;bottom:8px;font-size:16px;font-weight:800;color:#E8721C}
+.row .bl{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.row .vl{white-space:nowrap;font-size:16px;font-weight:800;color:#E8721C}
 .row:active{background:#F4F4F4}
 .empty{text-align:center;color:#999;padding:40px 20px;font-size:12px}
 
@@ -358,9 +359,9 @@ function render(){
 function rowH(it,i){
   return '<div class="row'+(i%2?' a':'')+'" data-i="'+i+'"><div class="n">'+(i+1)+'</div>'+
    '<div class="dm">'+it.h+'<u>'+it.uh+'</u> x '+it.w+'<u>'+it.uw+'</u> x '+it.l+'<u>'+it.ul+'</u> x '+it.q+'<u>шт</u></div>'+
-   (D.showPer?'<div class="pc">Количество в 1 м³: '+per(it)+' шт.</div>':'')+
    (it.p?'<div class="mn">'+m2(cost(it))+' руб.</div>':'')+
-   '<div class="vl">'+f4(vq(it))+'</div></div>';
+   '<div class="bl"><div class="pc">'+(D.showPer?'Количество в 1 м³: '+per(it)+' шт.':'')+'</div>'+
+   '<div class="vl">'+f4(vq(it))+'</div></div></div>';
 }
 function vCalc(){
   var c=D.cur,t=tot(c.items),rows='';
