@@ -42,6 +42,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
 .tot .v{font-size:21px;font-weight:800;color:#E8721C;letter-spacing:-.5px}
 .tot .v i{font-style:normal;font-size:12px}
 .tot .r{font-size:12px;color:#555;font-weight:600}
+.tot .shr{flex:none;margin-left:auto;width:40px;height:40px;border:0;background:#F0F0F0;border-radius:9px;color:#666;display:flex;align-items:center;justify-content:center;padding:0}
 
 /* ---------- позиции ---------- */
 .row{background:#fff;border-radius:9px;margin:0 8px 5px;padding:5px 10px 5px 11px;line-height:1.15;position:relative;
@@ -225,6 +226,7 @@ body{color:#E8E8E8}
 .row .pc{color:#8E938F}
 .row .mn{color:#C9C9C9}
 .row .vl{color:#EE7A3A}
+.tot .shr{background:#2E3230;color:#B9BDBA}
 .empty{color:#7D827F}
 .bar{background:#161817;border-top-color:#262A28}
 .b1{background:#14492F}.b2{background:#D9682C}
@@ -370,15 +372,59 @@ function vCalc(){
   shell(
    '<div class="hd"><div class="t">Расчет #'+c.num+' (ПИЛОМАТЕРИАЛЫ)</div><div class="d">'+c.date+' · папка: <b>'+esc(c.client)+'</b></div></div>',
    '<div class="tot"><button class="cfg" id="cfg"><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="#777" stroke-width="1.6"><line x1="1" y1="4" x2="25" y2="4"/><circle cx="7" cy="4" r="3" fill="#fff"/><line x1="1" y1="11" x2="25" y2="11"/><circle cx="16" cy="11" r="3" fill="#fff"/><line x1="1" y1="18" x2="25" y2="18"/><circle cx="21" cy="18" r="3" fill="#fff"/></svg></button><div class="tx"><div class="v">'+f4(t.v)+'<i> м³</i></div>'+
-   '<div class="r">/ '+t.q+' шт'+(t.s?' / '+m2(t.s)+' руб.':'')+'</div></div></div>'+
+   '<div class="r">/ '+t.q+' шт'+(t.s?' / '+m2(t.s)+' руб.':'')+'</div></div>'+(c.items.length?'<button class="shr" id="shr" aria-label="Поделиться"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 15V2M6 6l5-5 5 5"/><path d="M4 10H2.5v12.5h17V10H18"/></svg></button>':'')+'</div>'+
    '<main id="lst">'+rows+'<div style="height:6px"></div></main>',
    '<div class="bar"><button class="b1" id="fin">✓ ЗАВЕРШИТЬ</button><button class="b2" id="add">+ ДОБАВИТЬ</button></div>'
   );
   document.getElementById('add').onclick=function(){openInput(-1)};
   document.getElementById('fin').onclick=finish;
   document.getElementById('cfg').onclick=calcSettings;
+  var sb=document.getElementById('shr');if(sb)sb.onclick=function(){shareImg(c)};
   A.querySelectorAll('.row').forEach(function(r){r.onclick=function(){openInput(+r.dataset.i)}});
   var l=document.getElementById('lst');l.scrollTop=l.scrollHeight;
+}
+
+/* ---------- поделиться расчетом картинкой ---------- */
+function calcCanvas(c){
+  var W=1080,P=40,RH=150,HD=230,FT=120,n=c.items.length,H=HD+n*(RH+14)+FT;
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
+  var F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',t=tot(c.items);
+  g.fillStyle='#111312';g.fillRect(0,0,W,H);
+  g.fillStyle='#0E3B27';g.fillRect(0,0,W,HD-20);
+  g.fillStyle='#fff';g.font='700 46px '+F;g.textBaseline='alphabetic';g.fillText('Расчет #'+c.num+' (ПИЛОМАТЕРИАЛЫ)',P,70);
+  g.font='34px '+F;g.globalAlpha=.9;g.fillText(c.date+' · '+c.client,P,118);g.globalAlpha=1;
+  g.fillStyle='#EE7A3A';g.font='800 64px '+F;var vt=f4(t.v);g.fillText(vt,P,186);var x=P+g.measureText(vt).width+10;
+  g.font='700 32px '+F;g.fillText('м³',x,186);x+=g.measureText('м³').width+18;
+  g.fillStyle='#D8D8D8';g.font='600 34px '+F;g.fillText('/ '+t.q+' шт'+(t.s?' / '+m2(t.s)+' руб.':''),x,186);
+  var y=HD;
+  c.items.forEach(function(it,i){
+    g.fillStyle='#222624';rr(g,P-16,y,W-2*(P-16),RH,18);g.fill();
+    g.fillStyle=i%2?'#3F7A6A':'#4A4E4C';g.fillRect(P-16,y+8,10,RH-16);
+    g.fillStyle='#7D827F';g.font='600 24px '+F;g.fillText(String(i+1),P+14,y+34);
+    if(it.p){g.fillStyle='#C9C9C9';g.font='600 26px '+F;g.textAlign='right';g.fillText(m2(cost(it))+' руб.',W-P-6,y+36);g.textAlign='left';}
+    var xx=P+14,yy=y+88,parts=[[it.h,it.uh],[' x '+it.w,it.uw],[' x '+it.l,it.ul],[' x '+it.q,'шт']];
+    parts.forEach(function(pt){g.fillStyle='#9FD8B3';g.font='800 46px '+F;g.fillText(pt[0],xx,yy);xx+=g.measureText(String(pt[0])).width+2;
+      g.font='700 26px '+F;g.fillText(pt[1],xx,yy-20);xx+=g.measureText(pt[1]).width+4;});
+    if(D.showPer){g.fillStyle='#8E938F';g.font='26px '+F;g.fillText('Количество в 1 м³: '+per(it)+' шт.',P+14,y+130);}
+    g.fillStyle='#EE7A3A';g.font='800 44px '+F;g.textAlign='right';g.fillText(f4(vq(it)),W-P-6,y+132);g.textAlign='left';
+    y+=RH+14;});
+  g.fillStyle='#D8D8D8';g.font='700 38px '+F;g.fillText('Итого: '+f4(t.v)+' м³ / '+t.q+' шт'+(t.s?' / '+m2(t.s)+' руб.':''),P,y+70);
+  return cv;
+}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function shareImg(c){
+  if(!c.items.length){say('В расчете еще нет записей …');return;}
+  var cv=calcCanvas(c),url=cv.toDataURL('image/png'),name='Расчет-'+c.num+'.png',file=null;
+  try{var b=atob(url.split(',')[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+    file=new File([u],name,{type:'image/png'});}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file]}).catch(function(){});return;}
+  /* запасной путь: показать картинку, её можно зажать и сохранить/отправить */
+  var sh=document.createElement('div');sh.className='sh md';
+  sh.innerHTML='<div class="dl"><div class="db"><div class="mm">Зажмите картинку → «Поделиться» или «Сохранить»</div>'+
+   '<img src="'+url+'" style="width:100%;border-radius:8px;display:block;max-height:60vh;object-fit:contain">'+
+   '<div class="mb"><button class="bt l" id="cl">ЗАКРЫТЬ</button></div></div></div>';
+  document.body.appendChild(sh);sh.querySelector('#cl').onclick=function(){sh.remove()};
 }
 
 /* ---------- окно ввода ---------- */
@@ -683,12 +729,13 @@ function vSaved(){
   var r=D.saved[ix],rows='';r.items.forEach(function(it,i){rows+=rowH(it,i)});
   shell('<div class="hd"><div class="t">Расчет #'+r.num+' (ПИЛОМАТЕРИАЛЫ)</div><div class="d">'+esc(r.date)+' · '+esc(r.client)+'</div></div>',
    '<div class="tot"><button class="cfg" id="back">‹</button><div class="tx"><div class="v">'+f4(r.v)+'<i> м³</i></div>'+
-   '<div class="r">/ '+r.q+' шт'+(r.s?' / '+m2(r.s)+' руб.':'')+'</div></div></div>'+
+   '<div class="r">/ '+r.q+' шт'+(r.s?' / '+m2(r.s)+' руб.':'')+'</div></div><button class="shr" id="shr" aria-label="Поделиться"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 15V2M6 6l5-5 5 5"/><path d="M4 10H2.5v12.5h17V10H18"/></svg></button></div>'+
    '<main>'+rows+'<div class="pad">'+
    '<button class="bt" id="op">ОТКРЫТЬ ДЛЯ ПРАВКИ</button>'+
    '<button class="bt l" id="mv">Перенести в другой архив</button>'+
    '<button class="bt r" id="dl">Удалить расчет</button></div></main>');
   document.getElementById('back').onclick=function(){view=null;render()};
+  document.getElementById('shr').onclick=function(){shareImg(r)};
   document.getElementById('op').onclick=function(){
     function go(){
     D.cur={num:r.num,date:r.date,client:r.client,desc:r.desc||'',price:r.price||0,items:r.items.map(function(x){return Object.assign({},x)}),sid:r.id};
