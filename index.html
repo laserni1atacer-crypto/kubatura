@@ -457,7 +457,7 @@ function navKey(n){
   if(!(it.h>0)){say('Неверное значение высоты');sel='h';freshKey=true;drawInput();return;}
   if(!(it.w>0)){say('Неверное значение ширины');sel='w';freshKey=true;drawInput();return;}
   if(!(it.l>0)){say('Неверное значение длины');sel='l';freshKey=true;drawInput();return;}
-  if(!(it.q>0)){say('Неверное количество');sel='q';freshKey=true;drawInput();return;}
+  if(it.q<0)it.q=0; /* 0 шт можно: отметка, что такой позиции нет */
   if(editIdx>=0)D.cur.items[editIdx]=it;else D.cur.items.push(it);
   D.last={h:it.h,w:it.w,l:it.l,uh:it.uh,uw:it.uw,ul:it.ul,p:it.p};
   save();closeInput();
@@ -758,7 +758,7 @@ function vSet(){
 }
 
 load();render();
-if('serviceWorker' in navigator)try{navigator.serviceWorker.register('sw.js')}catch(e){}
+if('serviceWorker' in navigator)try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})}catch(e){}
 </script>
 </body>
 </html>
