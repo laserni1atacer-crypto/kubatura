@@ -315,7 +315,7 @@ function today(full){var d=new Date();return pad(d.getDate())+'.'+pad(d.getMonth
 /* после удаления номер сам встаёт сразу за последним оставшимся расчетом */
 function fixNum(){var m=0;D.saved.forEach(function(r){if(r.num>m)m=r.num});
   D.counter=m+1;if(D.cur&&D.cur.sid===null)D.cur.num=D.counter;}
-function newCalc(client,price){client=client||D.clients[0];if(D.cprice&&D.cprice[client]!=null)price=D.cprice[client];
+function newCalc(client,price){client=client||D.clients[0];price=(D.cprice&&D.cprice[client])||0;
   D.cur={num:D.counter,date:today(),client:client,price:price||0,items:[],sid:null};}
 
 /* ================= МАТЕМАТИКА ================= */
@@ -473,14 +473,14 @@ function calcSettings(){
   var sh=document.createElement('div');sh.className='sh';
   sh.innerHTML='<div class="dl"><div class="dt">Настройки расчета</div><div class="db">'+
    '<span class="lb" style="margin-top:0">Контрагент (архив)</span>'+pickHTML(c.client)+
-   '<span class="lb">Цена, руб./м³</span><input class="inp" id="sp" inputmode="decimal" value="'+(c.price||'')+'" placeholder="0">'+
+   '<span class="lb">Цена, руб./м³</span><input class="inp" id="sp" inputmode="decimal" value="'+((D.cprice[c.client]!=null?D.cprice[c.client]:c.price)||'')+'" placeholder="0">'+
    '<div class="ck" id="ck"><b class="'+(D.showPer?'on':'')+'">'+(D.showPer?'✓':'')+'</b>КОЛИЧЕСТВО В 1 м³</div>'+
    '<div class="two"><button class="bt l" id="cn">ОТМЕНА</button><button class="bt" id="ok">СОХРАНИТЬ</button></div>'+
    '</div></div>';
   document.body.appendChild(sh);bindPick(sh);
   /* у каждого контрагента своя цена: выбрал — подставилась */
   sh.querySelectorAll('[data-pk]').forEach(function(b){var f=b.onclick;b.onclick=function(){f();
-    var pr=D.cprice[b.dataset.pk];if(pr!=null)sh.querySelector('#sp').value=pr||'';}});
+    var pr=D.cprice[b.dataset.pk];sh.querySelector('#sp').value=pr?pr:'';}});
   var tmpU={h:D.units.h,w:D.units.w,l:D.units.l},tmpP=D.showPer;
   sh.querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){var p=b.dataset.u.split('|');tmpU[p[0]]=p[1];
     sh.querySelectorAll('[data-u^="'+p[0]+'|"]').forEach(function(x){x.className=x.dataset.u===b.dataset.u?'on':''})}});
