@@ -45,14 +45,14 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
 .tot .shr{flex:none;margin-left:auto;width:40px;height:40px;border:0;background:#F0F0F0;border-radius:9px;color:#666;display:flex;align-items:center;justify-content:center;padding:0}
 
 /* ---------- позиции ---------- */
-.row{background:#fff;border-radius:9px;margin:0 8px 5px;padding:5px 10px 5px 11px;line-height:1.15;position:relative;
+.row{background:#fff;border-radius:9px;margin:0 8px 4px;padding:4px 10px 3px 9px;line-height:1.15;position:relative;
  border-left:7px solid #555}
 .row.a{border-left-color:#6F9C9C}
-.row .n{font-size:9px;line-height:1.1;color:#999;font-weight:600}
+.row .n{display:inline-block;min-width:17px;font-size:10px;color:#999;font-weight:600;letter-spacing:0;vertical-align:1px}
 .row .dm{font-size:14.5px;font-weight:800;color:#215E3E;margin:0;letter-spacing:-.3px}
 .row .dm u{font-size:9.5px;text-decoration:none;vertical-align:super;font-weight:700}
-.row .pc{font-size:9.5px;color:#888}
-.row .mn{position:absolute;right:10px;top:4px;font-size:10px;font-weight:600;color:#555}
+.row .pc{font-size:9.5px;color:#888;padding-left:17px}
+.row .mn{font-weight:600;color:#555}
 .row .bl{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .row .vl{white-space:nowrap;font-size:14.5px;font-weight:800;color:#E8721C}
 .row:active{background:#F4F4F4}
@@ -359,10 +359,9 @@ function render(){
 
 /* ================= РАСЧЁТ ================= */
 function rowH(it,i){
-  return '<div class="row'+(i%2?' a':'')+'" data-i="'+i+'"><div class="n">'+(i+1)+'</div>'+
-   '<div class="dm">'+it.h+'<u>'+it.uh+'</u> x '+it.w+'<u>'+it.uw+'</u> x '+it.l+'<u>'+it.ul+'</u> x '+it.q+'<u>шт</u></div>'+
-   (it.p?'<div class="mn">'+m2(cost(it))+' руб.</div>':'')+
-   '<div class="bl"><div class="pc">'+(D.showPer?'Количество в 1 м³: '+per(it)+' шт.':'')+'</div>'+
+  return '<div class="row'+(i%2?' a':'')+'" data-i="'+i+'"><div class="dm"><span class="n">'+(i+1)+'</span>'+it.h+'<u>'+it.uh+'</u> x '+it.w+'<u>'+it.uw+'</u> x '+it.l+'<u>'+it.ul+'</u> x '+it.q+'<u>шт</u></div>'+
+   '<div class="bl"><div class="pc">'+(D.showPer?'Количество в 1 м³: '+per(it)+' шт.':'')+
+   (it.p?'<span class="mn">'+(D.showPer?' · ':'')+m2(cost(it))+' руб.</span>':'')+'</div>'+
    '<div class="vl">'+f4(vq(it))+'</div></div></div>';
 }
 function vCalc(){
